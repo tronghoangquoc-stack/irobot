@@ -1,0 +1,1531 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý sửa chữa & bán hàng iRobot</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #18202a;
+      --muted: #667085;
+      --line: #d9dee7;
+      --blue: #2563eb;
+      --green: #14845a;
+      --amber: #b7791f;
+      --red: #c2413a;
+      --ink: #0f172a;
+      --shadow: 0 12px 30px rgba(15, 23, 42, .08);
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea { font: inherit; }
+    button {
+      border: 0;
+      cursor: pointer;
+      min-height: 38px;
+      border-radius: 7px;
+      padding: 0 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      color: var(--text);
+      background: #edf1f7;
+    }
+    button:hover { filter: brightness(.97); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .primary { background: var(--blue); color: white; }
+    .danger { background: #fee2e2; color: var(--red); }
+    .ghost { background: transparent; border: 1px solid var(--line); }
+    .success { background: #dcfce7; color: var(--green); }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 16px;
+      background: #101828;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 7px;
+      background: #f9fafb;
+      color: #101828;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+    nav { display: grid; gap: 8px; }
+    .nav-btn {
+      width: 100%;
+      justify-content: flex-start;
+      background: transparent;
+      color: #d0d5dd;
+      border: 1px solid transparent;
+    }
+    .nav-btn.active {
+      color: white;
+      background: rgba(255,255,255,.1);
+      border-color: rgba(255,255,255,.14);
+    }
+    .side-note {
+      margin-top: auto;
+      color: #aab2c2;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 22px;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 760px;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .role-panel {
+      display: grid;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.08);
+    }
+    .role-panel label {
+      color: #d0d5dd;
+    }
+    .role-panel select {
+      min-height: 38px;
+      border-color: rgba(255,255,255,.24);
+    }
+    .role-desc {
+      color: #aab2c2;
+      font-size: 12px;
+    }
+    .user-name {
+      font-weight: 800;
+      color: #fff;
+    }
+    .user-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: #101828;
+    }
+    .login-box {
+      width: min(420px, 100%);
+      background: white;
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+      display: grid;
+      gap: 14px;
+    }
+    .login-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .login-hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .login-error {
+      color: var(--red);
+      font-size: 13px;
+      min-height: 18px;
+    }
+    .user-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .user-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+    }
+    .user-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 104px;
+    }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 8px; }
+    .stat-foot { color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) repeat(3, minmax(140px, .55fr));
+      gap: 10px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .field { display: grid; gap: 6px; }
+    label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: white;
+      color: var(--text);
+      min-height: 40px;
+      padding: 8px 10px;
+      outline: none;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .14);
+    }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1160px;
+    }
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f8fafc;
+      color: #475467;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .02em;
+    }
+    tr:hover td { background: #f9fbff; }
+    .money { white-space: nowrap; font-weight: 700; }
+    .muted { color: var(--muted); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eef2ff;
+      color: #3730a3;
+      white-space: nowrap;
+    }
+    .pill.done { background: #dcfce7; color: var(--green); }
+    .pill.wait { background: #fef3c7; color: var(--amber); }
+    .pill.hard { background: #fee2e2; color: var(--red); }
+    .pill.approved { background: #dbeafe; color: #1d4ed8; }
+    .pill.pending { background: #fef3c7; color: var(--amber); }
+    .row-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: 34px;
+      min-height: 34px;
+      padding: 0;
+      font-weight: 800;
+    }
+
+    dialog {
+      width: min(980px, calc(100vw - 24px));
+      border: 0;
+      border-radius: var(--radius);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, .25);
+      padding: 0;
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, .42); }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-title { font-size: 20px; font-weight: 800; }
+    .modal-body { padding: 18px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .span-2 { grid-column: span 2; }
+    .span-3 { grid-column: span 3; }
+    .calc-box {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fafc;
+    }
+    .calc-item strong { display: block; font-size: 17px; margin-top: 4px; }
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfe;
+    }
+
+    .cards {
+      display: none;
+      gap: 10px;
+    }
+    .order-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .card-id { font-weight: 800; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 10px;
+      font-size: 13px;
+    }
+    .card-grid span { color: var(--muted); display: block; font-size: 12px; }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--ink);
+      color: white;
+      border-radius: 7px;
+      padding: 10px 13px;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      z-index: 20;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 12px;
+      }
+      nav { display: flex; overflow-x: auto; }
+      .nav-btn { white-space: nowrap; }
+      .side-note { display: none; }
+      .role-panel { flex: 1 1 260px; }
+      main { padding: 14px; }
+      .topbar { flex-direction: column; }
+      .actions { justify-content: flex-start; }
+      .dashboard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+      .form-grid, .calc-box { grid-template-columns: 1fr 1fr; }
+      .span-2, .span-3 { grid-column: span 2; }
+    }
+
+    @media (max-width: 720px) {
+      .dashboard { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .cards { display: grid; }
+      .form-grid, .calc-box { grid-template-columns: 1fr; }
+      .span-2, .span-3 { grid-column: span 1; }
+      .modal-foot { flex-direction: column-reverse; }
+      .modal-foot > div { display: flex; gap: 8px; }
+      dialog { width: calc(100vw - 12px); }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-box" id="loginForm">
+      <div>
+        <h2 class="login-title">Đăng nhập hệ thống</h2>
+        <p class="login-hint">Tài khoản mặc định lần đầu: <strong>owner</strong> / <strong>123456</strong>. Chủ shop nên đổi mật khẩu sau khi vào app.</p>
+      </div>
+      <div class="field">
+        <label for="loginUsername">Tên đăng nhập</label>
+        <input id="loginUsername" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="loginPassword">Mật khẩu</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="login-error" id="loginError"></div>
+      <button class="primary" type="submit">Đăng nhập</button>
+    </form>
+  </section>
+
+  <div class="app">
+    <aside>
+      <div class="brand"><div class="brand-mark">IR</div><span>Sửa chữa iRobot</span></div>
+      <nav aria-label="Điều hướng">
+        <button class="nav-btn active" data-view="orders">Đơn sửa chữa</button>
+        <button class="nav-btn" data-view="warranty">Bảo hành</button>
+        <button class="nav-btn" data-view="finance">Tài chính</button>
+      </nav>
+      <div class="role-panel">
+        <label>Tài khoản đang đăng nhập</label>
+        <div class="user-name" id="currentUserName">-</div>
+        <div class="role-desc" id="roleDesc">-</div>
+        <div class="user-actions">
+          <button class="ghost" id="manageUsersBtn" type="button">Quản lý tài khoản</button>
+          <button class="ghost" id="logoutBtn" type="button">Đăng xuất</button>
+        </div>
+      </div>
+      <div class="side-note">Dữ liệu lưu trong trình duyệt của thiết bị này. Hãy xuất JSON định kỳ để sao lưu.</div>
+    </aside>
+
+    <main>
+      <section class="topbar">
+        <div>
+          <h1>Quản lý nghiên cứu, kiểm tra, sửa chữa & bán hàng</h1>
+          <p class="subtitle">Theo dõi máy nhận vào, khách hàng, kỹ thuật, chi phí, lợi nhuận và bảo hành trong một màn hình gọn để dùng hằng ngày.</p>
+        </div>
+        <div class="actions">
+          <button class="ghost" id="importBtn">Nhập JSON</button>
+          <button class="ghost" id="exportCsvBtn">Xuất CSV</button>
+          <button class="ghost" id="exportJsonBtn">Xuất JSON</button>
+          <button class="primary" id="newOrderBtn">+ Đơn mới</button>
+          <button class="ghost" id="topLogoutBtn" type="button">Đăng xuất</button>
+          <input class="hidden" id="importFile" type="file" accept="application/json">
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Tổng quan">
+        <div class="stat">
+          <div class="stat-label">Tổng đơn</div>
+          <div class="stat-value" id="statOrders">0</div>
+          <div class="stat-foot" id="statActive">0 đang xử lý</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Doanh thu</div>
+          <div class="stat-value" id="statRevenue">0đ</div>
+          <div class="stat-foot">Tổng tiền hóa đơn</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Lợi nhuận ròng</div>
+          <div class="stat-value" id="statProfit">0đ</div>
+          <div class="stat-foot">Doanh thu trừ giá vốn linh kiện</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Sắp hết bảo hành</div>
+          <div class="stat-value" id="statWarranty">0</div>
+          <div class="stat-foot">Trong 14 ngày tới</div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="Bộ lọc">
+        <div class="field">
+          <label for="searchInput">Tìm kiếm</label>
+          <input id="searchInput" placeholder="Mã đơn, khách hàng, số điện thoại, serial, lỗi...">
+        </div>
+        <div class="field">
+          <label for="statusFilter">Trạng thái</label>
+          <select id="statusFilter"></select>
+        </div>
+        <div class="field">
+          <label for="sourceFilter">Nguồn khách</label>
+          <select id="sourceFilter"></select>
+        </div>
+        <div class="field">
+          <label for="sortSelect">Sắp xếp</label>
+          <select id="sortSelect">
+            <option value="receivedDate_desc">Ngày nhận mới nhất</option>
+            <option value="receivedDate_asc">Ngày nhận cũ nhất</option>
+            <option value="profit_desc">Lợi nhuận cao nhất</option>
+            <option value="warrantyEnd_asc">Hết bảo hành gần nhất</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Thiết bị</th>
+              <th>Kỹ thuật</th>
+              <th>Trạng thái</th>
+              <th>Hóa đơn</th>
+              <th>Lãi ròng</th>
+              <th>Bảo hành</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+        <div class="empty hidden" id="emptyTable">Chưa có đơn phù hợp với bộ lọc.</div>
+      </section>
+
+      <section class="cards" id="cards"></section>
+    </main>
+  </div>
+
+  <dialog id="orderDialog">
+    <form method="dialog" id="orderForm">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">Đơn mới</div>
+        <button type="button" class="icon-btn ghost" id="closeDialogBtn" title="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <input type="hidden" id="recordId">
+          <div class="field">
+            <label for="orderId">Mã Đơn Hàng</label>
+            <input id="orderId" required>
+          </div>
+          <div class="field">
+            <label for="serialNumber">Mã Thiết Bị / Serial Number</label>
+            <input id="serialNumber">
+          </div>
+          <div class="field">
+            <label for="internalCode">Mã Máy Nội Bộ</label>
+            <input id="internalCode" placeholder="R641-01">
+          </div>
+          <div class="field">
+            <label for="receivedDate">Ngày Nhận</label>
+            <input id="receivedDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="deliveryDate">Ngày Giao Trả</label>
+            <input id="deliveryDate" type="date">
+          </div>
+          <div class="field">
+            <label for="customerId">Mã Khách Hàng</label>
+            <input id="customerId" placeholder="KH001">
+          </div>
+          <div class="field">
+            <label for="customerName">Họ Tên Khách Hàng</label>
+            <input id="customerName" required>
+          </div>
+          <div class="field">
+            <label for="phone">Số Điện Thoại</label>
+            <input id="phone" inputmode="tel">
+          </div>
+          <div class="field">
+            <label for="customerSource">Nguồn Khách</label>
+            <select id="customerSource"></select>
+          </div>
+          <div class="field span-3">
+            <label for="address">Địa Chỉ</label>
+            <input id="address">
+          </div>
+          <div class="field span-2">
+            <label for="initialSymptom">Triệu Chứng Ban Đầu</label>
+            <textarea id="initialSymptom"></textarea>
+          </div>
+          <div class="field">
+            <label for="systemError">Mã Lỗi Hệ Thống</label>
+            <input id="systemError" placeholder="Error 1, Error 5...">
+          </div>
+          <div class="field span-2">
+            <label for="rootCause">Nguyên Nhân Phát Hiện</label>
+            <textarea id="rootCause"></textarea>
+          </div>
+          <div class="field">
+            <label for="repairMinutes">Thời Gian Sửa Chữa (Phút)</label>
+            <input id="repairMinutes" type="number" min="0" step="1">
+          </div>
+          <div class="field span-2">
+            <label for="solution">Giải Pháp Xử Lý</label>
+            <textarea id="solution"></textarea>
+          </div>
+          <div class="field">
+            <label for="technician">Nhân Viên Kỹ Thuật</label>
+            <input id="technician" placeholder="Tên thợ">
+          </div>
+          <div class="field">
+            <label for="partsCost">Giá Vốn Linh Kiện (VND)</label>
+            <input id="partsCost" type="number" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="partsPrice">Giá Bán Linh Kiện (VND)</label>
+            <input id="partsPrice" type="number" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="laborFee">Tiền Công Sửa Chữa (VND)</label>
+            <input id="laborFee" type="number" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="shippingFee">Phí Vận Chuyển (VND)</label>
+            <input id="shippingFee" type="number" min="0" step="1000">
+          </div>
+          <div class="field">
+            <label for="warrantyMonths">Thời Gian Bảo Hành (Tháng)</label>
+            <input id="warrantyMonths" type="number" min="0" step="1">
+          </div>
+          <div class="field">
+            <label for="status">Trạng Thái Đơn Hàng</label>
+            <select id="status"></select>
+          </div>
+          <div class="field">
+            <label for="approvalStatus">Tình Trạng Duyệt</label>
+            <select id="approvalStatus"></select>
+          </div>
+          <div class="field span-3">
+            <label for="notes">Ghi Chú & Link Media</label>
+            <textarea id="notes" placeholder="Link ảnh trước/sau, video test máy, ghi chú nội bộ..."></textarea>
+          </div>
+          <div class="span-3 calc-box">
+            <div class="calc-item"><span class="muted">Tổng tiền hóa đơn</span><strong id="calcTotal">0đ</strong></div>
+            <div class="calc-item"><span class="muted">Lợi nhuận ròng</span><strong id="calcProfit">0đ</strong></div>
+            <div class="calc-item"><span class="muted">Ngày hết bảo hành</span><strong id="calcWarranty">-</strong></div>
+            <div class="calc-item"><span class="muted">Mã khách gợi ý</span><strong id="calcCustomerId">-</strong></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="danger hidden" id="deleteBtn">Xóa đơn</button>
+        <div>
+          <button type="button" class="ghost" id="cancelBtn">Hủy</button>
+          <button type="submit" class="primary">Lưu đơn</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="userDialog">
+    <form method="dialog" id="userForm">
+      <div class="modal-head">
+        <div class="modal-title">Quản lý tài khoản</div>
+        <button type="button" class="icon-btn ghost" id="closeUserDialogBtn" title="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <input type="hidden" id="editUsername">
+          <div class="field">
+            <label for="userUsername">Tên đăng nhập</label>
+            <input id="userUsername" required>
+          </div>
+          <div class="field">
+            <label for="userDisplayName">Tên nhân viên</label>
+            <input id="userDisplayName" required>
+          </div>
+          <div class="field">
+            <label for="userPassword">Mật khẩu</label>
+            <input id="userPassword" type="password" required>
+          </div>
+          <div class="field">
+            <label for="userRole">Vai trò được cấp</label>
+            <select id="userRole">
+              <option value="owner">Chủ shop</option>
+              <option value="technician">Thợ kỹ thuật</option>
+              <option value="sales">Nhân viên bán hàng</option>
+              <option value="accountant">Kế toán</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="userActive">Trạng thái</label>
+            <select id="userActive">
+              <option value="true">Đang hoạt động</option>
+              <option value="false">Tạm khóa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button class="primary" type="submit">Lưu tài khoản</button>
+          </div>
+          <div class="span-3">
+            <div class="user-list" id="userList"></div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /*
+      Firebase Web setup
+      1. Tao project tren Firebase Console.
+      2. Vao Project settings > Your apps > Web app de lay firebaseConfig.
+      3. Dan cac gia tri vao FIREBASE_CONFIG ben duoi.
+      4. Dat USE_FIREBASE = true sau khi da nang cap app sang Firestore/Auth.
+
+      Ban hien tai van luu localStorage de co the chay offline ngay.
+      Bo file Firebase Hosting va huong dan nam trong outputs/firebase.json
+      va outputs/FIREBASE_DEPLOY.md.
+    */
+    const USE_FIREBASE = false;
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCeIKkZFW9VjdsNawj7HBytQMTv0c2f13k",
+	authDomain: "irobot-fec34.firebaseapp.com",
+	databaseURL: "https://irobot-fec34-default-rtdb.asia-southeast1.firebasedatabase.app",
+	projectId: "irobot-fec34",
+	storageBucket: "irobot-fec34.firebasestorage.app",
+	messagingSenderId: "183093482462",
+	appId: "1:183093482462:web:85647d3aa8a1292b9f834f",
+	measurementId: "G-LPYW71DT4N"
+    };
+    const FIREBASE_COLLECTIONS = {
+      orders: "repairOrders",
+      users: "appUsers",
+      activityLogs: "activityLogs"
+    };
+
+    const STORAGE_KEY = "irobot_repair_orders_v1";
+    const USERS_KEY = "irobot_repair_users_v1";
+    const SESSION_KEY = "irobot_repair_session_v1";
+    const statuses = ["Đang khám bệnh", "Đợi linh kiện", "Đang sửa", "Đã xong chờ giao", "Đã hoàn thành", "Ca khó - Trả lại"];
+    const sources = ["Chợ Tốt", "Facebook", "Người quen giới thiệu", "TikTok", "Website", "Khách cũ", "Khác"];
+    const approvalStatuses = ["Chờ duyệt", "Đã duyệt", "Cần bổ sung"];
+    const roles = {
+      owner: {
+        label: "Chủ shop",
+        desc: "Xem toàn bộ, duyệt đơn, sửa và xóa dữ liệu.",
+        canCreate: true, canDelete: true, canApprove: true, canExport: true, canSeeRevenue: true, canSeeProfit: true, canFinanceView: true,
+        editable: "all"
+      },
+      technician: {
+        label: "Thợ kỹ thuật",
+        desc: "Nhập chẩn đoán, sửa chữa, thời gian làm và trạng thái kỹ thuật.",
+        canCreate: false, canDelete: false, canApprove: false, canExport: false, canSeeRevenue: false, canSeeProfit: false, canFinanceView: false,
+        editable: ["serialNumber", "internalCode", "initialSymptom", "systemError", "rootCause", "solution", "repairMinutes", "technician", "status", "deliveryDate", "notes"]
+      },
+      sales: {
+        label: "Nhân viên bán hàng",
+        desc: "Nhập đơn, thông tin khách, khoản thu, bảo hành và ghi chú giao nhận.",
+        canCreate: true, canDelete: false, canApprove: false, canExport: false, canSeeRevenue: true, canSeeProfit: false, canFinanceView: false,
+        editable: ["orderId", "serialNumber", "internalCode", "receivedDate", "deliveryDate", "customerId", "customerName", "phone", "address", "customerSource", "initialSymptom", "partsPrice", "laborFee", "shippingFee", "warrantyMonths", "status", "notes"]
+      },
+      accountant: {
+        label: "Kế toán",
+        desc: "Xem doanh thu, giá vốn, lợi nhuận và xuất dữ liệu tài chính.",
+        canCreate: false, canDelete: false, canApprove: false, canExport: true, canSeeRevenue: true, canSeeProfit: true, canFinanceView: true,
+        editable: []
+      }
+    };
+    const emptyOrder = {
+      id: "", orderId: "", serialNumber: "", internalCode: "", receivedDate: "", deliveryDate: "",
+      customerId: "", customerName: "", phone: "", address: "", customerSource: "Facebook",
+      initialSymptom: "", systemError: "", rootCause: "", solution: "", repairMinutes: 0, technician: "",
+      partsCost: 0, partsPrice: 0, laborFee: 0, shippingFee: 0, warrantyMonths: 3, status: "Đang khám bệnh", approvalStatus: "Chờ duyệt", notes: ""
+    };
+    const sampleOrders = [
+      {
+        id: crypto.randomUUID(), orderId: "HD0001", serialNumber: "J7P24081234", internalCode: "J7-01",
+        receivedDate: today(-7), deliveryDate: today(-2), customerId: "KH001", customerName: "Nguyễn Minh Anh",
+        phone: "0901234567", address: "Quận 7, TP.HCM", customerSource: "Facebook",
+        initialSymptom: "Robot báo lỗi kẹt chổi, chạy vòng tròn.", systemError: "Error 2",
+        rootCause: "Motor chổi cạnh yếu, cụm bánh trái bụi bẩn nặng.", solution: "Vệ sinh tổng thể, thay motor chổi cạnh, test chạy 45 phút.",
+        repairMinutes: 95, technician: "Anh Chủ", partsCost: 180000, partsPrice: 320000, laborFee: 250000, shippingFee: 30000,
+        warrantyMonths: 3, status: "Đã hoàn thành", approvalStatus: "Đã duyệt", notes: "Video test: https://drive.google.com/"
+      },
+      {
+        id: crypto.randomUUID(), orderId: "HD0002", serialNumber: "R641998812", internalCode: "R641-02",
+        receivedDate: today(-3), deliveryDate: "", customerId: "KH002", customerName: "Trần Quốc Bảo",
+        phone: "0918888999", address: "Biên Hòa, Đồng Nai", customerSource: "Chợ Tốt",
+        initialSymptom: "Không sạc, đèn đỏ nhấp nháy.", systemError: "Error 5",
+        rootCause: "Pin chai, dock oxy hóa tiếp điểm.", solution: "Đợi pin mới, vệ sinh dock và kiểm tra mạch sạc.",
+        repairMinutes: 40, technician: "Anh Chủ", partsCost: 420000, partsPrice: 650000, laborFee: 180000, shippingFee: 0,
+        warrantyMonths: 6, status: "Đợi linh kiện", approvalStatus: "Chờ duyệt", notes: ""
+      },
+      {
+        id: crypto.randomUUID(), orderId: "HD0003", serialNumber: "S9X2211765", internalCode: "S9-01",
+        receivedDate: today(-1), deliveryDate: "", customerId: "KH003", customerName: "Lê Hoài Thu",
+        phone: "0987654321", address: "Thủ Đức, TP.HCM", customerSource: "Khách cũ",
+        initialSymptom: "Hút yếu, tiếng motor lớn.", systemError: "", rootCause: "Đang kiểm tra motor hút và gioăng hộp bụi.",
+        solution: "Chưa chốt phương án.", repairMinutes: 25, technician: "Anh Chủ", partsCost: 0, partsPrice: 0, laborFee: 0, shippingFee: 0,
+        warrantyMonths: 1, status: "Đang khám bệnh", approvalStatus: "Cần bổ sung", notes: ""
+      }
+    ];
+
+    let orders = loadOrders();
+    let users = loadUsers();
+    let currentUser = loadSession();
+    let currentRole = currentUser ? currentUser.role : "owner";
+    let activeView = "orders";
+
+    const els = {
+      ordersBody: document.getElementById("ordersBody"),
+      cards: document.getElementById("cards"),
+      emptyTable: document.getElementById("emptyTable"),
+      searchInput: document.getElementById("searchInput"),
+      statusFilter: document.getElementById("statusFilter"),
+      sourceFilter: document.getElementById("sourceFilter"),
+      sortSelect: document.getElementById("sortSelect"),
+      dialog: document.getElementById("orderDialog"),
+      form: document.getElementById("orderForm"),
+      toast: document.getElementById("toast"),
+      importFile: document.getElementById("importFile"),
+      roleDesc: document.getElementById("roleDesc"),
+      currentUserName: document.getElementById("currentUserName"),
+      loginScreen: document.getElementById("loginScreen"),
+      loginForm: document.getElementById("loginForm"),
+      loginError: document.getElementById("loginError"),
+      userDialog: document.getElementById("userDialog"),
+      userForm: document.getElementById("userForm"),
+      userList: document.getElementById("userList")
+    };
+
+    const fields = Object.keys(emptyOrder).reduce((acc, key) => {
+      const el = document.getElementById(key);
+      if (el) acc[key] = el;
+      return acc;
+    }, {});
+
+    init();
+
+    function init() {
+      fillSelect(document.getElementById("status"), statuses);
+      fillSelect(document.getElementById("approvalStatus"), approvalStatuses);
+      fillSelect(document.getElementById("customerSource"), sources);
+      fillSelect(els.statusFilter, ["Tất cả trạng thái", ...statuses]);
+      fillSelect(els.sourceFilter, ["Tất cả nguồn khách", ...sources]);
+      bindEvents();
+      render();
+    }
+
+    function bindEvents() {
+      document.getElementById("newOrderBtn").addEventListener("click", () => openOrder());
+      document.getElementById("closeDialogBtn").addEventListener("click", closeOrderDialog);
+      document.getElementById("cancelBtn").addEventListener("click", closeOrderDialog);
+      document.getElementById("deleteBtn").addEventListener("click", deleteCurrentOrder);
+      document.getElementById("exportJsonBtn").addEventListener("click", exportJson);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("importBtn").addEventListener("click", () => els.importFile.click());
+      document.getElementById("logoutBtn").addEventListener("click", logout);
+      document.getElementById("topLogoutBtn").addEventListener("click", logout);
+      document.getElementById("manageUsersBtn").addEventListener("click", openUserManager);
+      document.getElementById("closeUserDialogBtn").addEventListener("click", () => els.userDialog.close());
+      els.loginForm.addEventListener("submit", login);
+      els.userForm.addEventListener("submit", saveUserFromForm);
+      els.importFile.addEventListener("change", importJson);
+      els.form.addEventListener("submit", saveOrderFromForm);
+      [els.searchInput, els.statusFilter, els.sourceFilter, els.sortSelect].forEach(el => el.addEventListener("input", render));
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(item => item.classList.remove("active"));
+        btn.classList.add("active");
+        activeView = btn.dataset.view;
+        render();
+      }));
+      ["partsCost", "partsPrice", "laborFee", "shippingFee", "warrantyMonths", "deliveryDate", "customerName"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateFormCalculations);
+      });
+    }
+
+    function loadOrders() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleOrders));
+        return sampleOrders;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.map(normalizeOrder) : sampleOrders;
+      } catch {
+        return sampleOrders;
+      }
+    }
+
+    function normalizeOrder(order) {
+      return { ...emptyOrder, ...order, id: order.id || crypto.randomUUID(), approvalStatus: order.approvalStatus || "Chờ duyệt" };
+    }
+
+    function loadUsers() {
+      const raw = localStorage.getItem(USERS_KEY);
+      if (!raw) {
+        const starterUsers = [
+          { username: "owner", displayName: "Chủ shop", password: "123456", role: "owner", active: true }
+        ];
+        localStorage.setItem(USERS_KEY, JSON.stringify(starterUsers));
+        return starterUsers;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [{ username: "owner", displayName: "Chủ shop", password: "123456", role: "owner", active: true }];
+      } catch {
+        return [{ username: "owner", displayName: "Chủ shop", password: "123456", role: "owner", active: true }];
+      }
+    }
+
+    function saveUsers() {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function loadSession() {
+      const username = localStorage.getItem(SESSION_KEY);
+      if (!username) return null;
+      const account = users?.find(user => user.username === username && user.active);
+      return account || null;
+    }
+
+    function login(event) {
+      event.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const account = users.find(user => user.username === username && user.password === password && user.active);
+      if (!account) {
+        els.loginError.textContent = "Sai tài khoản, mật khẩu hoặc tài khoản đã bị khóa.";
+        return;
+      }
+      currentUser = account;
+      currentRole = account.role;
+      localStorage.setItem(SESSION_KEY, account.username);
+      els.loginForm.reset();
+      els.loginError.textContent = "";
+      render();
+      showToast(`Xin chào ${account.displayName}`);
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      currentRole = "owner";
+      if (els.userDialog.open) els.userDialog.close();
+      render();
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    }
+
+    function render() {
+      applyRoleUi();
+      if (!currentUser) return;
+      renderDashboard();
+      const filtered = filteredOrders();
+      renderTable(filtered);
+      renderCards(filtered);
+    }
+
+    function applyRoleUi() {
+      els.loginScreen.classList.toggle("hidden", Boolean(currentUser));
+      document.querySelector(".app").classList.toggle("hidden", !currentUser);
+      if (!currentUser) return;
+      currentRole = currentUser.role;
+      const role = roles[currentRole];
+      els.currentUserName.textContent = `${currentUser.displayName} (${role.label})`;
+      els.roleDesc.textContent = role.desc;
+      document.getElementById("manageUsersBtn").classList.toggle("hidden", currentRole !== "owner");
+      document.getElementById("newOrderBtn").disabled = !role.canCreate;
+      document.getElementById("importBtn").disabled = currentRole !== "owner";
+      document.getElementById("exportCsvBtn").disabled = !role.canExport;
+      document.getElementById("exportJsonBtn").disabled = !role.canExport;
+      document.querySelector('[data-view="finance"]').disabled = !role.canFinanceView;
+      if (activeView === "finance" && !role.canFinanceView) {
+        activeView = "orders";
+        document.querySelectorAll(".nav-btn").forEach(item => item.classList.toggle("active", item.dataset.view === activeView));
+      }
+    }
+
+    function renderDashboard() {
+      const active = orders.filter(o => !["Đã hoàn thành", "Ca khó - Trả lại"].includes(o.status)).length;
+      const revenue = orders.reduce((sum, o) => sum + totalInvoice(o), 0);
+      const profit = orders.reduce((sum, o) => sum + netProfit(o), 0);
+      const soon = orders.filter(o => {
+        const end = warrantyEndDate(o);
+        if (!end || o.status !== "Đã hoàn thành") return false;
+        const days = daysBetween(new Date(), new Date(end));
+        return days >= 0 && days <= 14;
+      }).length;
+      document.getElementById("statOrders").textContent = orders.length;
+      document.getElementById("statActive").textContent = `${active} đang xử lý`;
+      document.getElementById("statRevenue").textContent = canSeeRevenue() ? formatMoney(revenue) : "Ẩn";
+      document.getElementById("statProfit").textContent = canSeeProfit() ? formatMoney(profit) : "Ẩn";
+      document.getElementById("statWarranty").textContent = soon;
+    }
+
+    function renderTable(list) {
+      els.ordersBody.innerHTML = list.map(order => `
+        <tr>
+          <td><strong>${escapeHtml(order.orderId)}</strong><br><span class="muted">${formatDate(order.receivedDate)}</span></td>
+          <td>${escapeHtml(order.customerName)}<br><span class="muted">${escapeHtml(order.phone || "-")}</span></td>
+          <td>${escapeHtml(order.internalCode || "-")}<br><span class="muted">${escapeHtml(order.serialNumber || "-")}</span></td>
+          <td>${escapeHtml(order.systemError || "Không mã lỗi")}<br><span class="muted">${escapeHtml(order.technician || "-")}</span></td>
+          <td>${statusPill(order.status)}<br>${approvalPill(order.approvalStatus)}</td>
+          <td class="money">${canSeeRevenue() ? formatMoney(totalInvoice(order)) : "Ẩn"}</td>
+          <td class="money">${canSeeProfit() ? formatMoney(netProfit(order)) : "Ẩn"}</td>
+          <td>${formatDate(warrantyEndDate(order))}<br><span class="muted">${Number(order.warrantyMonths || 0)} tháng</span></td>
+          <td><div class="row-actions">${rowActions(order)}</div></td>
+        </tr>
+      `).join("");
+      els.emptyTable.classList.toggle("hidden", list.length > 0);
+      els.ordersBody.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openOrder(btn.dataset.edit)));
+      els.ordersBody.querySelectorAll("[data-remove]").forEach(btn => btn.addEventListener("click", () => removeOrder(btn.dataset.remove)));
+      els.ordersBody.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", () => approveOrder(btn.dataset.approve)));
+    }
+
+    function renderCards(list) {
+      els.cards.innerHTML = list.length ? list.map(order => `
+        <article class="order-card">
+          <div class="card-top">
+            <div><div class="card-id">${escapeHtml(order.orderId)}</div><div class="muted">${escapeHtml(order.customerName)} · ${escapeHtml(order.phone || "-")}</div></div>
+            ${statusPill(order.status)}
+          </div>
+          <div class="card-grid">
+            <div><span>Thiết bị</span>${escapeHtml(order.internalCode || "-")} / ${escapeHtml(order.serialNumber || "-")}</div>
+            <div><span>Ngày nhận</span>${formatDate(order.receivedDate)}</div>
+            <div><span>Hóa đơn</span><strong>${canSeeRevenue() ? formatMoney(totalInvoice(order)) : "Ẩn"}</strong></div>
+            <div><span>Lãi ròng</span><strong>${canSeeProfit() ? formatMoney(netProfit(order)) : "Ẩn"}</strong></div>
+            <div><span>Bảo hành</span>${formatDate(warrantyEndDate(order))}</div>
+            <div><span>Duyệt</span>${approvalPill(order.approvalStatus)}</div>
+            <div class="row-actions">${rowActions(order, true)}</div>
+          </div>
+        </article>
+      `).join("") : `<div class="empty">Chưa có đơn phù hợp với bộ lọc.</div>`;
+      els.cards.querySelectorAll("[data-edit]").forEach(btn => btn.addEventListener("click", () => openOrder(btn.dataset.edit)));
+      els.cards.querySelectorAll("[data-remove]").forEach(btn => btn.addEventListener("click", () => removeOrder(btn.dataset.remove)));
+      els.cards.querySelectorAll("[data-approve]").forEach(btn => btn.addEventListener("click", () => approveOrder(btn.dataset.approve)));
+    }
+
+    function filteredOrders() {
+      const query = normalize(els.searchInput.value);
+      const status = els.statusFilter.value;
+      const source = els.sourceFilter.value;
+      let list = [...orders];
+
+      if (activeView === "warranty") {
+        list = list.filter(o => warrantyEndDate(o) && o.status === "Đã hoàn thành");
+      }
+      if (activeView === "finance") {
+        list = list.filter(o => totalInvoice(o) > 0 || netProfit(o) !== 0);
+      }
+      if (status && status !== "Tất cả trạng thái") list = list.filter(o => o.status === status);
+      if (source && source !== "Tất cả nguồn khách") list = list.filter(o => o.customerSource === source);
+      if (query) {
+        list = list.filter(o => normalize(Object.values(o).join(" ")).includes(query));
+      }
+
+      const [key, direction] = els.sortSelect.value.split("_");
+      list.sort((a, b) => {
+        if (key === "profit") {
+          return direction === "asc" ? netProfit(a) - netProfit(b) : netProfit(b) - netProfit(a);
+        }
+        const va = key === "warrantyEnd" ? warrantyEndDate(a) || "9999-12-31" : a[key] || "";
+        const vb = key === "warrantyEnd" ? warrantyEndDate(b) || "9999-12-31" : b[key] || "";
+        return direction === "asc" ? String(va).localeCompare(String(vb), "vi", { numeric: true }) : String(vb).localeCompare(String(va), "vi", { numeric: true });
+      });
+      return list;
+    }
+
+    function openOrder(id) {
+      if (!id && !roles[currentRole].canCreate) {
+        showToast("Vai trò này không có quyền tạo đơn mới");
+        return;
+      }
+      const order = id ? orders.find(item => item.id === id) : {
+        ...emptyOrder,
+        id: crypto.randomUUID(),
+        orderId: nextOrderId(),
+        customerId: nextCustomerId(),
+        receivedDate: today(0)
+      };
+      document.getElementById("modalTitle").textContent = id ? `Sửa ${order.orderId}` : "Đơn mới";
+      document.getElementById("deleteBtn").classList.toggle("hidden", !id || !roles[currentRole].canDelete);
+      Object.entries({ ...emptyOrder, ...order }).forEach(([key, value]) => {
+        if (fields[key]) fields[key].value = value ?? "";
+      });
+      document.getElementById("recordId").value = order.id;
+      updateFormCalculations();
+      applyFormPermissions(Boolean(id));
+      els.dialog.showModal();
+    }
+
+    function applyFormPermissions(isExisting) {
+      const role = roles[currentRole];
+      const editable = role.editable === "all" ? Object.keys(emptyOrder) : role.editable;
+      Object.keys(fields).forEach(key => {
+        const el = fields[key];
+        const allowed = editable.includes(key) && (key !== "approvalStatus" || role.canApprove);
+        el.disabled = !allowed;
+        const wrapper = el.closest(".field");
+        if (wrapper) wrapper.classList.toggle("hidden", shouldHideFieldForRole(key));
+      });
+      fields.orderId.disabled = isExisting || !editable.includes("orderId");
+      fields.approvalStatus.disabled = !role.canApprove;
+      document.getElementById("orderForm").querySelector('button[type="submit"]').disabled = role.editable !== "all" && editable.length === 0;
+      document.getElementById("calcProfit").closest(".calc-item").classList.toggle("hidden", !canSeeProfit());
+      document.getElementById("calcTotal").closest(".calc-item").classList.toggle("hidden", !canSeeRevenue());
+    }
+
+    function closeOrderDialog() {
+      els.dialog.close();
+      els.form.reset();
+    }
+
+    function saveOrderFromForm(event) {
+      event.preventDefault();
+      const order = { ...emptyOrder };
+      Object.keys(order).forEach(key => {
+        if (!fields[key]) return;
+        const el = fields[key];
+        order[key] = el.type === "number" ? Number(el.value || 0) : el.value.trim();
+      });
+      order.id = document.getElementById("recordId").value || crypto.randomUUID();
+      const index = orders.findIndex(item => item.id === order.id);
+      if (index >= 0) order.id = orders[index].id;
+      const mergedOrder = index >= 0 ? mergeAllowedChanges(orders[index], order) : order;
+      if (index >= 0) orders[index] = mergedOrder;
+      else orders.unshift(order);
+      persist();
+      closeOrderDialog();
+      render();
+      showToast("Đã lưu đơn hàng");
+    }
+
+    function deleteCurrentOrder() {
+      const id = document.getElementById("recordId").value;
+      removeOrder(id, true);
+    }
+
+    function removeOrder(id, fromDialog = false) {
+      if (!roles[currentRole].canDelete) {
+        showToast("Chỉ Chủ shop mới được xóa đơn");
+        return;
+      }
+      const order = orders.find(item => item.id === id);
+      if (!order) return;
+      if (!confirm(`Xóa đơn ${order.orderId}?`)) return;
+      orders = orders.filter(item => item.id !== id);
+      persist();
+      if (fromDialog) closeOrderDialog();
+      render();
+      showToast("Đã xóa đơn hàng");
+    }
+
+    function approveOrder(id) {
+      if (!roles[currentRole].canApprove) {
+        showToast("Chỉ Chủ shop mới được duyệt đơn");
+        return;
+      }
+      const order = orders.find(item => item.id === id);
+      if (!order) return;
+      order.approvalStatus = "Đã duyệt";
+      persist();
+      render();
+      showToast(`Đã duyệt ${order.orderId}`);
+    }
+
+    function openUserManager() {
+      if (currentRole !== "owner") {
+        showToast("Chỉ Chủ shop mới được quản lý tài khoản");
+        return;
+      }
+      resetUserForm();
+      renderUserList();
+      els.userDialog.showModal();
+    }
+
+    function saveUserFromForm(event) {
+      event.preventDefault();
+      if (currentRole !== "owner") return;
+      const editUsername = document.getElementById("editUsername").value;
+      const account = {
+        username: document.getElementById("userUsername").value.trim(),
+        displayName: document.getElementById("userDisplayName").value.trim(),
+        password: document.getElementById("userPassword").value,
+        role: document.getElementById("userRole").value,
+        active: document.getElementById("userActive").value === "true"
+      };
+      if (!account.username || !account.displayName || !account.password) {
+        showToast("Vui lòng nhập đủ thông tin tài khoản");
+        return;
+      }
+      const duplicate = users.some(user => user.username === account.username && user.username !== editUsername);
+      if (duplicate) {
+        showToast("Tên đăng nhập đã tồn tại");
+        return;
+      }
+      const index = users.findIndex(user => user.username === editUsername);
+      if (index >= 0) users[index] = account;
+      else users.push(account);
+      saveUsers();
+      if (currentUser.username === editUsername) {
+        currentUser = account;
+        currentRole = account.role;
+        localStorage.setItem(SESSION_KEY, account.username);
+      }
+      resetUserForm();
+      renderUserList();
+      render();
+      showToast("Đã lưu tài khoản");
+    }
+
+    function renderUserList() {
+      els.userList.innerHTML = users.map(user => `
+        <div class="user-row">
+          <div>
+            <strong>${escapeHtml(user.displayName)}</strong>
+            <div class="user-meta">${escapeHtml(user.username)} · ${escapeHtml(roles[user.role]?.label || user.role)} · ${user.active ? "Đang hoạt động" : "Tạm khóa"}</div>
+          </div>
+          <div class="row-actions">
+            <button class="ghost" type="button" data-user-edit="${escapeHtml(user.username)}">Sửa</button>
+            <button class="danger" type="button" data-user-delete="${escapeHtml(user.username)}" ${user.username === "owner" ? "disabled" : ""}>Xóa</button>
+          </div>
+        </div>
+      `).join("");
+      els.userList.querySelectorAll("[data-user-edit]").forEach(btn => btn.addEventListener("click", () => editUser(btn.dataset.userEdit)));
+      els.userList.querySelectorAll("[data-user-delete]").forEach(btn => btn.addEventListener("click", () => deleteUser(btn.dataset.userDelete)));
+    }
+
+    function editUser(username) {
+      const account = users.find(user => user.username === username);
+      if (!account) return;
+      document.getElementById("editUsername").value = account.username;
+      document.getElementById("userUsername").value = account.username;
+      document.getElementById("userDisplayName").value = account.displayName;
+      document.getElementById("userPassword").value = account.password;
+      document.getElementById("userRole").value = account.role;
+      document.getElementById("userActive").value = String(account.active);
+      document.getElementById("userUsername").disabled = account.username === "owner";
+    }
+
+    function deleteUser(username) {
+      if (username === "owner") {
+        showToast("Không thể xóa tài khoản Chủ shop mặc định");
+        return;
+      }
+      if (username === currentUser.username) {
+        showToast("Không thể xóa tài khoản đang đăng nhập");
+        return;
+      }
+      const account = users.find(user => user.username === username);
+      if (!account || !confirm(`Xóa tài khoản ${account.displayName}?`)) return;
+      users = users.filter(user => user.username !== username);
+      saveUsers();
+      renderUserList();
+      showToast("Đã xóa tài khoản");
+    }
+
+    function resetUserForm() {
+      els.userForm.reset();
+      document.getElementById("editUsername").value = "";
+      document.getElementById("userUsername").disabled = false;
+      document.getElementById("userRole").value = "technician";
+      document.getElementById("userActive").value = "true";
+    }
+
+    function mergeAllowedChanges(original, draft) {
+      if (roles[currentRole].editable === "all") return draft;
+      const allowed = roles[currentRole].editable;
+      const merged = { ...original };
+      allowed.forEach(key => {
+        if (key in draft) merged[key] = draft[key];
+      });
+      merged.id = original.id;
+      if (!roles[currentRole].canApprove) merged.approvalStatus = original.approvalStatus || "Chờ duyệt";
+      return merged;
+    }
+
+    function shouldHideFieldForRole(key) {
+      if (key === "partsCost") return !canSeeProfit();
+      if (["partsPrice", "laborFee", "shippingFee"].includes(key)) return !canSeeRevenue();
+      if (key === "approvalStatus") return !roles[currentRole].canApprove && currentRole !== "accountant";
+      return false;
+    }
+
+    function canSeeRevenue() {
+      return Boolean(roles[currentRole].canSeeRevenue);
+    }
+
+    function canSeeProfit() {
+      return Boolean(roles[currentRole].canSeeProfit);
+    }
+
+    function updateFormCalculations() {
+      const draft = {
+        partsCost: Number(document.getElementById("partsCost").value || 0),
+        partsPrice: Number(document.getElementById("partsPrice").value || 0),
+        laborFee: Number(document.getElementById("laborFee").value || 0),
+        shippingFee: Number(document.getElementById("shippingFee").value || 0),
+        warrantyMonths: Number(document.getElementById("warrantyMonths").value || 0),
+        deliveryDate: document.getElementById("deliveryDate").value
+      };
+      document.getElementById("calcTotal").textContent = formatMoney(totalInvoice(draft));
+      document.getElementById("calcProfit").textContent = formatMoney(netProfit(draft));
+      document.getElementById("calcWarranty").textContent = formatDate(warrantyEndDate(draft));
+      document.getElementById("calcCustomerId").textContent = document.getElementById("customerId").value || nextCustomerId();
+    }
+
+    function totalInvoice(order) {
+      return Number(order.partsPrice || 0) + Number(order.laborFee || 0) + Number(order.shippingFee || 0);
+    }
+
+    function netProfit(order) {
+      return totalInvoice(order) - Number(order.partsCost || 0);
+    }
+
+    function warrantyEndDate(order) {
+      if (!order.deliveryDate || !Number(order.warrantyMonths || 0)) return "";
+      const date = new Date(`${order.deliveryDate}T00:00:00`);
+      date.setMonth(date.getMonth() + Number(order.warrantyMonths || 0));
+      return date.toISOString().slice(0, 10);
+    }
+
+    function exportJson() {
+      if (!roles[currentRole].canExport) {
+        showToast("Vai trò này không có quyền xuất dữ liệu");
+        return;
+      }
+      download(`irobot-orders-${today(0)}.json`, JSON.stringify(orders, null, 2), "application/json");
+      showToast("Đã xuất JSON");
+    }
+
+    function exportCsv() {
+      if (!roles[currentRole].canExport) {
+        showToast("Vai trò này không có quyền xuất dữ liệu");
+        return;
+      }
+      const headers = [
+        "Mã Đơn Hàng", "Mã Thiết Bị", "Mã Máy Nội Bộ", "Ngày Nhận", "Ngày Giao Trả", "Mã Khách Hàng",
+        "Họ Tên Khách Hàng", "Số Điện Thoại", "Địa Chỉ", "Nguồn Khách", "Triệu Chứng Ban Đầu",
+        "Mã Lỗi Hệ Thống", "Nguyên Nhân Phát Hiện", "Giải Pháp Xử Lý", "Thời Gian Sửa Chữa",
+        "Nhân Viên Kỹ Thuật", "Giá Vốn Linh Kiện", "Giá Bán Linh Kiện", "Tiền Công Sửa Chữa",
+        "Phí Vận Chuyển", "Tổng Tiền Hóa Đơn", "Lợi Nhuận Ròng", "Thời Gian Bảo Hành",
+        "Ngày Hết Hạn Bảo Hành", "Trạng Thái Đơn Hàng", "Ghi Chú & Link Media"
+      ];
+      const rows = orders.map(o => [
+        o.orderId, o.serialNumber, o.internalCode, o.receivedDate, o.deliveryDate, o.customerId,
+        o.customerName, o.phone, o.address, o.customerSource, o.initialSymptom, o.systemError,
+        o.rootCause, o.solution, o.repairMinutes, o.technician, o.partsCost, o.partsPrice, o.laborFee,
+        o.shippingFee, totalInvoice(o), netProfit(o), o.warrantyMonths, warrantyEndDate(o), o.status, o.notes
+      ]);
+      const csv = [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\n");
+      download(`irobot-orders-${today(0)}.csv`, "\ufeff" + csv, "text/csv;charset=utf-8");
+      showToast("Đã xuất CSV");
+    }
+
+    function importJson(event) {
+      if (currentRole !== "owner") {
+        showToast("Chỉ Chủ shop mới được nhập dữ liệu");
+        event.target.value = "";
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error("Dữ liệu không phải danh sách");
+          orders = parsed.map(item => ({ ...emptyOrder, ...item, id: item.id || crypto.randomUUID() }));
+          persist();
+          render();
+          showToast("Đã nhập dữ liệu JSON");
+        } catch (error) {
+          alert(`Không nhập được file: ${error.message}`);
+        } finally {
+          event.target.value = "";
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function download(filename, content, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function nextOrderId() {
+      const max = orders.reduce((num, order) => {
+        const match = String(order.orderId || "").match(/HD(\d+)/i);
+        return Math.max(num, match ? Number(match[1]) : 0);
+      }, 0);
+      return `HD${String(max + 1).padStart(4, "0")}`;
+    }
+
+    function nextCustomerId() {
+      const max = orders.reduce((num, order) => {
+        const match = String(order.customerId || "").match(/KH(\d+)/i);
+        return Math.max(num, match ? Number(match[1]) : 0);
+      }, 0);
+      return `KH${String(max + 1).padStart(3, "0")}`;
+    }
+
+    function statusPill(status) {
+      const cls = status === "Đã hoàn thành" ? "done" : status === "Đợi linh kiện" || status === "Đã xong chờ giao" ? "wait" : status === "Ca khó - Trả lại" ? "hard" : "";
+      return `<span class="pill ${cls}">${escapeHtml(status || "-")}</span>`;
+    }
+
+    function approvalPill(status) {
+      const cls = status === "Đã duyệt" ? "approved" : status === "Cần bổ sung" ? "hard" : "pending";
+      return `<span class="pill ${cls}">${escapeHtml(status || "Chờ duyệt")}</span>`;
+    }
+
+    function rowActions(order, isCard = false) {
+      const editLabel = isCard ? "Sửa" : "✎";
+      const approveButton = roles[currentRole].canApprove && order.approvalStatus !== "Đã duyệt"
+        ? `<button class="${isCard ? "success" : "icon-btn success"}" title="Duyệt" data-approve="${order.id}">${isCard ? "Duyệt" : "✓"}</button>`
+        : "";
+      const deleteButton = roles[currentRole].canDelete
+        ? `<button class="${isCard ? "danger" : "icon-btn danger"}" title="Xóa" data-remove="${order.id}">${isCard ? "Xóa" : "×"}</button>`
+        : "";
+      return `<button class="${isCard ? "ghost" : "icon-btn ghost"}" title="Sửa" data-edit="${order.id}">${editLabel}</button>${approveButton}${deleteButton}`;
+    }
+
+    function fillSelect(select, options) {
+      select.innerHTML = options.map(option => `<option value="${escapeHtml(option)}">${escapeHtml(option)}</option>`).join("");
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND", maximumFractionDigits: 0 }).format(Number(value || 0));
+    }
+
+    function formatDate(value) {
+      if (!value) return "-";
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return "-";
+      return new Intl.DateTimeFormat("vi-VN").format(date);
+    }
+
+    function today(offsetDays) {
+      const date = new Date();
+      date.setDate(date.getDate() + offsetDays);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function daysBetween(a, b) {
+      const oneDay = 1000 * 60 * 60 * 24;
+      return Math.ceil((clearTime(b) - clearTime(a)) / oneDay);
+    }
+
+    function clearTime(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function normalize(value) {
+      return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function csvCell(value) {
+      const text = String(value ?? "");
+      return `"${text.replace(/"/g, '""')}"`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 1800);
+    }
+  </script>
+</body>
+</html>
